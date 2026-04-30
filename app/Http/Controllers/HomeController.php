@@ -20,7 +20,19 @@ class HomeController extends Controller
         $latest = Article::published()
             ->with(['category', 'author'])
             ->latest('published_at')
-            ->paginate(10);
+            ->paginate(9);
+
+        $popular = Article::published()
+            ->with(['category', 'author'])
+            ->orderByDesc('views_count')
+            ->take(5)
+            ->get();
+
+        $leadership = Article::published()
+            ->whereHas('category', fn ($q) => $q->whereIn('slug', ['opini', 'tausiyah', 'kajian']))
+            ->with(['category', 'author'])
+            ->latest('published_at')
+            ->first();
 
         $categories = Category::query()
             ->where('is_active', true)
@@ -28,6 +40,6 @@ class HomeController extends Controller
             ->orderBy('order')
             ->get();
 
-        return view('home', compact('featured', 'latest', 'categories'));
+        return view('home', compact('featured', 'latest', 'popular', 'leadership', 'categories'));
     }
 }
